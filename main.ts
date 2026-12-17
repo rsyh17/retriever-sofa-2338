@@ -1,8 +1,20 @@
-// Deny Everything: The Golden Retriever Sofa Cushion Contest - image entry for make.fun. Copies entry.png to the output directory.
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+
 const here = dirname(fileURLToPath(import.meta.url));
-const dir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(dir, { recursive: true });
-copyFileSync(join(here, "entry.png"), join(dir, "entry.png"));
+const sourceImage = join(here, "entry.png");
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+const destinationImage = join(outputDir, "entry.png");
+
+if (!existsSync(outputDir)) {
+  mkdirSync(outputDir, { recursive: true });
+}
+
+if (!existsSync(sourceImage)) {
+  throw new Error(`Missing source image: ${sourceImage}`);
+}
+
+copyFileSync(sourceImage, destinationImage);
+const writtenBytes = statSync(destinationImage).size;
+console.log(`Retriever sofa image written to ${destinationImage} (${writtenBytes} bytes)`);
